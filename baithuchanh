@@ -1,0 +1,121 @@
+CREATE DATABASE learningsystem;
+USE learningsystem;
+
+CREATE TABLE student (
+    student_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_name VARCHAR(100) NOT NULL,
+    date_of_birth DATE,
+    email VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE course (
+    course_id INT PRIMARY KEY AUTO_INCREMENT,
+    course_name VARCHAR(100) NOT NULL,
+    description TEXT,
+    session_count INT NOT NULL CHECK (session_count > 0)
+);
+
+CREATE TABLE instructor (
+    instructor_id INT PRIMARY KEY AUTO_INCREMENT,
+    instructor_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE course_instructor (
+    course_id INT NOT NULL,
+    instructor_id INT NOT NULL,
+    CONSTRAINT pk_course_instructor PRIMARY KEY (course_id, instructor_id),
+    CONSTRAINT fk_ci_course FOREIGN KEY (course_id) REFERENCES course(course_id),
+    CONSTRAINT fk_ci_instructor FOREIGN KEY (instructor_id) REFERENCES instructor(instructor_id)
+);
+
+CREATE TABLE enrollment (
+    enrollment_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    course_id INT NOT NULL,
+    enrollment_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    CONSTRAINT uq_enrollment UNIQUE (student_id, course_id),
+    CONSTRAINT fk_enroll_student FOREIGN KEY (student_id) REFERENCES student(student_id),
+    CONSTRAINT fk_enroll_course FOREIGN KEY (course_id) REFERENCES course(course_id)
+);
+
+CREATE TABLE result (
+    result_id INT PRIMARY KEY AUTO_INCREMENT,
+    enrollment_id INT UNIQUE NOT NULL,
+    midterm_score DECIMAL(4,2) CHECK (midterm_score >= 0 AND midterm_score <= 10),
+    final_score DECIMAL(4,2) CHECK (final_score >= 0 AND final_score <= 10),
+    CONSTRAINT fk_result_enrollment FOREIGN KEY (enrollment_id) REFERENCES enrollment(enrollment_id)
+);
+
+INSERT INTO student (student_name, date_of_birth, email) VALUES
+('Nguyen Van A', '2005-05-15', 'a@example.com'),
+('Tran Thi B', '2005-09-20', 'b@example.com'),
+('Le Van C', '2006-01-10', 'c@example.com'),
+('Pham Thi D', '2005-12-05', 'd@example.com'),
+('Hoang Van E', '2006-03-25', 'e@example.com');
+
+INSERT INTO course (course_name, description, session_count) VALUES
+('Lap trinh Python co ban', 'Hoc syntax, kieu du lieu, cau truc dieu khien', 12),
+('Thiet ke Web voi HTML/CSS', 'Xay dung giao dien website responsive', 15),
+('Quan tri CSDL', 'SQL, thiet ke DB, toi uu truy van', 10),
+('Tri tue nhan tao AI', 'Gioi thieu Machine Learning va Deep Learning', 20),
+('Phat trien Mobile App', 'Xay dung app Android iOS voi Flutter', 18);
+
+INSERT INTO instructor (instructor_name, email) VALUES
+('Dr. Nguyen Van Nam', 'nam.nv@university.edu.vn'),
+('ThS. Le Thi Hoa', 'hoalt@university.edu.vn'),
+('Prof. Tran Minh Duc', 'ductm@university.edu.vn'),
+('Dr. Hoang Anh Tuan', 'tuanha@university.edu.vn'),
+('ThS. Dang Phuong Thao', 'thaodp@university.edu.vn');
+
+INSERT INTO course_instructor (course_id, instructor_id) VALUES
+(1, 1),
+(2, 2),
+(3, 3),
+(4, 4),
+(5, 5);
+
+INSERT INTO enrollment (student_id, course_id, enrollment_date) VALUES
+(1, 1, '2026-01-10'),
+(2, 2, '2026-01-12'),
+(3, 3, '2026-01-15'),
+(4, 4, '2026-01-18'),
+(5, 5, '2026-01-20');
+
+INSERT INTO result (enrollment_id, midterm_score, final_score) VALUES
+(1, 7.5, 8.0),
+(2, 6.0, 6.5),
+(3, 8.0, 7.5),
+(4, 7.0, 8.5),
+(5, 9.5, 9.5);
+
+UPDATE student
+SET email = 'nguyenvana.new@example.com'
+WHERE student_id = 1;
+
+UPDATE course
+SET description = 'Nhap mon SQL, thiet ke CSDL quan he, toi uu truy van'
+WHERE course_id = 3;
+
+UPDATE result
+SET final_score = 7.0
+WHERE enrollment_id = 2;
+
+DELETE FROM result WHERE enrollment_id = 3;
+DELETE FROM enrollment WHERE enrollment_id = 3;
+
+SELECT * FROM student;
+SELECT * FROM instructor;
+SELECT * FROM course;
+
+SELECT e.enrollment_id, s.student_name, c.course_name, e.enrollment_date
+FROM enrollment e
+JOIN student s ON e.student_id = s.student_id
+JOIN course c ON e.course_id = c.course_id;
+
+SELECT r.result_id, s.student_name, c.course_name, r.midterm_score, r.final_score,
+       (r.midterm_score + r.final_score) / 2 AS average_score
+FROM result r
+JOIN enrollment e ON r.enrollment_id = e.enrollment_id
+JOIN student s ON e.student_id = s.student_id
+JOIN course c ON e.course_id = c.course_id;
